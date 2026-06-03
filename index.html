@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Piano Tile Timing Game</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="shell">
+    <section class="stage-wrap">
+      <div class="stage" id="stage" aria-label="falling tile game" tabindex="0">
+        <div class="timer-chip" aria-live="polite">
+          <span id="timer">0.00</span><span class="quote">"</span>
+        </div>
+
+        <div class="lane-grid" aria-hidden="true">
+          <span></span>
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+        <div class="row-grid" aria-hidden="true"></div>
+        <div class="hit-zone" aria-hidden="true"></div>
+        <div id="demoTiles" class="demo-tiles" aria-hidden="true">
+          <span style="--lane: 2; --row: 0;"></span>
+          <span style="--lane: 1; --row: 1;"></span>
+          <span style="--lane: 0; --row: 2;"></span>
+        </div>
+        <div id="tiles" class="tiles"></div>
+        <div id="overlay" class="overlay">
+          <strong>READY</strong>
+          <span>25 / 50 / 30-200</span>
+        </div>
+
+        <div class="info-panel">
+          <strong id="statusText">Don't touch the white tiles!</strong>
+          <p>Tap on the black tiles as fast as you can.</p>
+          <div class="score-line">
+            <span>Hits <b id="hitCount">0</b>/<b id="targetCount">25</b></span>
+            <span>Keys A S D F / J K L ;</span>
+          </div>
+
+          <form class="controls" id="settingsForm">
+            <fieldset class="lengths">
+              <legend>Length</legend>
+              <label>
+                <input type="radio" name="length" value="25" checked>
+                <span>25</span>
+              </label>
+              <label>
+                <input type="radio" name="length" value="50">
+                <span>50</span>
+              </label>
+              <label>
+                <input type="radio" name="length" value="custom">
+                <span>Custom</span>
+              </label>
+            </fieldset>
+            <input id="customLength" type="number" min="30" max="200" value="80" inputmode="numeric" aria-label="custom length">
+            <button id="startButton" type="submit">Start</button>
+            <button id="resetButton" type="button">Reset</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
