@@ -1,0 +1,485 @@
+/* ============================================================
+   Piano Game — Finger Training with Timer & Touch Analysis
+   ============================================================ */
+
+/* ── Reset & base ─────────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: #0f0f1a;
+  color: #dde1ff;
+  min-height: 100vh;
+}
+
+/* ── Layout ───────────────────────────────────────────────── */
+.app {
+  max-width: 1020px;
+  margin: 0 auto;
+  padding: 20px 16px 48px;
+}
+
+/* ── Header ───────────────────────────────────────────────── */
+.app-header {
+  text-align: center;
+  padding: 24px 0 16px;
+  margin-bottom: 20px;
+}
+
+.app-header h1 {
+  font-size: 2.4rem;
+  background: linear-gradient(130deg, #818cf8, #c084fc);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  letter-spacing: -0.02em;
+}
+
+.app-header .subtitle {
+  color: #6366a0;
+  margin-top: 6px;
+  font-size: 0.95rem;
+}
+
+/* ── Panel base ───────────────────────────────────────────── */
+.panel {
+  background: #151526;
+  border: 1px solid #1e1e38;
+  border-radius: 14px;
+  padding: 20px;
+  margin-bottom: 18px;
+}
+
+/* ── Controls panel ───────────────────────────────────────── */
+.controls-panel {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: flex-end;
+}
+
+.ctrl-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ctrl-group label {
+  font-size: 0.72rem;
+  color: #6366a0;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  font-weight: 600;
+}
+
+.ctrl-group select,
+.ctrl-group input[type="number"] {
+  padding: 8px 12px;
+  background: #0d0d1f;
+  border: 1px solid #2a2a50;
+  border-radius: 8px;
+  color: #dde1ff;
+  font-size: 0.9rem;
+  min-width: 120px;
+  cursor: pointer;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.ctrl-group select:focus,
+.ctrl-group input[type="number"]:focus {
+  border-color: #818cf8;
+}
+
+#countdown-settings {
+  display: none;
+}
+
+/* ── Buttons ──────────────────────────────────────────────── */
+.btn-group {
+  display: flex;
+  gap: 10px;
+  margin-left: auto;
+}
+
+.btn {
+  padding: 9px 22px;
+  border: none;
+  border-radius: 9px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.2s, transform 0.15s, box-shadow 0.2s;
+}
+
+.btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+.btn-start {
+  background: linear-gradient(135deg, #818cf8, #6d28d9);
+  color: #fff;
+}
+.btn-start:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(129, 140, 248, 0.4);
+}
+
+.btn-stop {
+  background: linear-gradient(135deg, #f87171, #dc2626);
+  color: #fff;
+}
+.btn-stop:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(248, 113, 113, 0.4);
+}
+
+.btn-reset {
+  background: #1e1e38;
+  color: #aab0f0;
+  border: 1px solid #2a2a50;
+}
+.btn-reset:hover:not(:disabled) {
+  background: #25254a;
+  transform: translateY(-2px);
+}
+
+/* ── Status panel ─────────────────────────────────────────── */
+.status-panel {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.timer-display {
+  font-size: 2.6rem;
+  font-family: 'Courier New', monospace;
+  font-weight: 700;
+  color: #818cf8;
+  min-width: 148px;
+  letter-spacing: 0.04em;
+}
+
+.target-block {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 90px;
+}
+
+.target-label-sm {
+  font-size: 0.72rem;
+  color: #6366a0;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  font-weight: 600;
+}
+
+.target-note {
+  font-size: 1.9rem;
+  font-weight: 700;
+  color: #fbbf24;
+  line-height: 1.1;
+}
+
+.round-info {
+  font-size: 0.78rem;
+  color: #6366a0;
+  margin-top: 2px;
+}
+
+/* ── Feedback banner ──────────────────────────────────────── */
+.feedback {
+  flex: 1;
+  padding: 10px 16px;
+  border-radius: 9px;
+  font-size: 0.88rem;
+  font-weight: 500;
+  min-width: 180px;
+  transition: background 0.25s, color 0.25s, border-color 0.25s;
+}
+
+.feedback.info {
+  background: rgba(129, 140, 248, 0.12);
+  color: #818cf8;
+  border: 1px solid rgba(129, 140, 248, 0.25);
+}
+
+.feedback.success {
+  background: rgba(52, 211, 153, 0.12);
+  color: #34d399;
+  border: 1px solid rgba(52, 211, 153, 0.3);
+}
+
+.feedback.error {
+  background: rgba(248, 113, 113, 0.12);
+  color: #f87171;
+  border: 1px solid rgba(248, 113, 113, 0.3);
+}
+
+/* ── Piano section ────────────────────────────────────────── */
+.piano-section {
+  display: flex;
+  justify-content: center;
+  overflow-x: auto;
+  padding: 28px 20px;
+  /* Horizontal scrollbar styling */
+  scrollbar-width: thin;
+  scrollbar-color: #2a2a50 transparent;
+}
+
+.piano-section::-webkit-scrollbar { height: 6px; }
+.piano-section::-webkit-scrollbar-track { background: transparent; }
+.piano-section::-webkit-scrollbar-thumb { background: #2a2a50; border-radius: 3px; }
+
+/* ── Keyboard ─────────────────────────────────────────────── */
+.keyboard-wrapper {
+  position: relative;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.key {
+  position: absolute;
+  top: 0;
+  border-radius: 0 0 7px 7px;
+  cursor: pointer;
+  transition: background 0.06s, box-shadow 0.06s, transform 0.06s;
+}
+
+/* White keys */
+.white-key {
+  background: linear-gradient(to bottom, #f4f4f8 0%, #ffffff 100%);
+  border: 1px solid #c8c8d4;
+  border-top: 2px solid #e0e0ec;
+  z-index: 1;
+  box-shadow: 0 5px 10px rgba(0, 0, 0, 0.4);
+}
+
+.white-key:hover {
+  background: linear-gradient(to bottom, #ebebf5 0%, #f5f5ff 100%);
+}
+
+.white-key.pressed {
+  background: linear-gradient(to bottom, #d8d8e8 0%, #e8e8f4 100%);
+  transform: translateY(4px);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.4);
+}
+
+.white-key.target {
+  background: linear-gradient(to bottom, #fef08a 0%, #fde047 60%, #facc15 100%);
+  box-shadow: 0 0 18px rgba(250, 204, 21, 0.7), 0 5px 10px rgba(0,0,0,0.3);
+  animation: pulse-key 0.9s ease-in-out infinite;
+}
+
+.white-key.correct {
+  background: linear-gradient(to bottom, #86efac 0%, #4ade80 100%) !important;
+  box-shadow: 0 0 14px rgba(74, 222, 128, 0.6) !important;
+}
+
+.white-key.wrong {
+  background: linear-gradient(to bottom, #fca5a5 0%, #f87171 100%) !important;
+  box-shadow: 0 0 14px rgba(248, 113, 113, 0.6) !important;
+}
+
+/* Black keys */
+.black-key {
+  background: linear-gradient(to bottom, #2e2e3e 0%, #111118 100%);
+  border: 1px solid #000;
+  z-index: 2;
+  box-shadow: 3px 6px 12px rgba(0, 0, 0, 0.7);
+}
+
+.black-key:hover {
+  background: linear-gradient(to bottom, #3e3e50 0%, #222230 100%);
+}
+
+.black-key.pressed {
+  background: linear-gradient(to bottom, #1a1a28 0%, #0a0a10 100%);
+  transform: translateY(4px);
+  box-shadow: 1px 3px 6px rgba(0, 0, 0, 0.7);
+}
+
+.black-key.target {
+  background: linear-gradient(to bottom, #fde047 0%, #ca8a04 100%);
+  box-shadow: 0 0 18px rgba(250, 204, 21, 0.85), 0 5px 10px rgba(0,0,0,0.5);
+  animation: pulse-key 0.9s ease-in-out infinite;
+}
+
+.black-key.correct {
+  background: linear-gradient(to bottom, #4ade80 0%, #16a34a 100%) !important;
+  box-shadow: 0 0 14px rgba(74, 222, 128, 0.7) !important;
+}
+
+.black-key.wrong {
+  background: linear-gradient(to bottom, #f87171 0%, #b91c1c 100%) !important;
+  box-shadow: 0 0 14px rgba(248, 113, 113, 0.7) !important;
+}
+
+/* Key label */
+.key-label {
+  position: absolute;
+  bottom: 7px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.58rem;
+  font-weight: 600;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.white-key .key-label { color: #8888a8; }
+.black-key .key-label { color: #7878a0; bottom: 5px; }
+
+@keyframes pulse-key {
+  0%, 100% { box-shadow: 0 0 10px rgba(250, 204, 21, 0.4), 0 5px 10px rgba(0,0,0,0.3); }
+  50%       { box-shadow: 0 0 28px rgba(250, 204, 21, 0.95), 0 5px 10px rgba(0,0,0,0.3); }
+}
+
+/* ── Live Stats ───────────────────────────────────────────── */
+.stats-panel h3 {
+  font-size: 0.78rem;
+  color: #6366a0;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  font-weight: 700;
+  margin-bottom: 14px;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: 10px;
+}
+
+.stat-card {
+  background: #0d0d1f;
+  border: 1px solid #1e1e38;
+  border-radius: 10px;
+  padding: 14px 10px;
+  text-align: center;
+  transition: transform 0.2s;
+}
+
+.stat-card:hover { transform: translateY(-2px); }
+
+.stat-value {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #818cf8;
+  margin-bottom: 4px;
+}
+
+.stat-label {
+  font-size: 0.68rem;
+  color: #6366a0;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* ── Results panel ────────────────────────────────────────── */
+#results {
+  display: none;
+  border-color: rgba(129, 140, 248, 0.25);
+}
+
+#results h3 {
+  font-size: 1.15rem;
+  color: #818cf8;
+  margin-bottom: 18px;
+}
+
+.results-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 10px;
+  margin-bottom: 22px;
+}
+
+.result-card {
+  background: #0d0d1f;
+  border: 1px solid #1e1e38;
+  border-radius: 10px;
+  padding: 14px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.rc-label {
+  font-size: 0.68rem;
+  color: #6366a0;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.rc-value {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #fbbf24;
+}
+
+/* Response-time distribution */
+.dist-section h4 {
+  font-size: 0.78rem;
+  color: #6366a0;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  margin-bottom: 10px;
+}
+
+.dist-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.dist-label {
+  width: 82px;
+  text-align: right;
+  font-size: 0.78rem;
+  color: #8888a8;
+  flex-shrink: 0;
+}
+
+.dist-bar-wrap {
+  flex: 1;
+  background: #0d0d1f;
+  border-radius: 4px;
+  height: 18px;
+  overflow: hidden;
+}
+
+.dist-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #818cf8, #c084fc);
+  border-radius: 4px;
+  transition: width 0.6s ease;
+}
+
+.dist-count {
+  width: 26px;
+  font-size: 0.8rem;
+  color: #8888a8;
+  text-align: right;
+}
+
+/* ── Responsive ───────────────────────────────────────────── */
+@media (max-width: 620px) {
+  .app-header h1    { font-size: 1.7rem; }
+  .timer-display    { font-size: 1.9rem; }
+  .controls-panel   { flex-direction: column; }
+  .btn-group        { margin-left: 0; width: 100%; }
+  .btn              { flex: 1; }
+  .status-panel     { flex-direction: column; align-items: flex-start; }
+  .feedback         { width: 100%; }
+}
