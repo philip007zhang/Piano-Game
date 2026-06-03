@@ -33,6 +33,7 @@ body {
 .app-header h1 {
   font-size: 2.4rem;
   background: linear-gradient(130deg, #818cf8, #c084fc);
+  color: transparent;           /* fallback for non-webkit browsers */
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;

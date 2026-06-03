@@ -171,7 +171,7 @@ class Game {
 
         // In count-up mode stop after maxRounds correct presses
         if (this._timerMode === 'countup' &&
-            this.analysis.correctPresses >= this._maxRounds) {
+            this.analysis.correctPresses >= (this._maxRounds || 20)) {
             this.stopGame();
             return;
         }

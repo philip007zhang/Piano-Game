@@ -153,7 +153,7 @@ class AnalysisTracker {
         const intervals = [];
         for (let i = 1; i < ts.length; i++) intervals.push(ts[i] - ts[i - 1]);
         const mean = intervals.reduce((a, b) => a + b, 0) / intervals.length;
-        if (mean === 0) return 100;
+        if (mean === 0) return 0;  // simultaneous presses → chaotic, not regular
         const variance =
             intervals.reduce((sum, x) => sum + (x - mean) ** 2, 0) / intervals.length;
         const cv = Math.sqrt(variance) / mean;
